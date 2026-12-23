@@ -43,7 +43,7 @@ logger = logging.getLogger("suggestions.generate")
 
 # Same tier as curator.py - this runs a few times a day, not per exchange, so
 # there's headroom to spend a bit more without it mattering cost-wise.
-GENERATE_MODEL = "claude-sonnet-5"
+GENERATE_MODEL = "claude-sonnet-5-6"
 POOL_SIZE = 60  # how many NEW questions to generate this run
 MIN_ACCEPTABLE_SIZE = 24  # below this, treat the result as broken and keep the old pool
 
@@ -164,13 +164,9 @@ async def generate_pool(baseline: list[dict]) -> list[dict] | None:
         client = AsyncAnthropic(api_key=os.getenv("ANTHROPIC_API_KEY"))
         result = await client.messages.parse(
             model=GENERATE_MODEL,
-            max_tokens=8000,
-            # This is a straightforward structured-list generation, not a task
-            # that benefits from extended reasoning - and leaving thinking on
-            # its default was silently spending the entire max_tokens budget
-            # on a ThinkingBlock, hitting stop_reason=max_tokens with zero
-            # actual output (parsed_output=None). Disabling it fixes that.
-            thinking={"type": "disabled"},
+            max_tokens=16000,
+            # Thinking counts against max_tokens and can't be turned off, so keep it short.
+            output_config={"effort": "low"},
             messages=[{"role": "user", "content": prompt}],
             output_format=QuestionPool,
         )

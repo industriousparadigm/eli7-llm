@@ -31,7 +31,7 @@ except ImportError:
 # Same model the production answers use (llm_interface.AnthropicLLM) - curation
 # fires on every single exchange, so it should cost roughly what one answer costs,
 # not more.
-CURATOR_MODEL = "claude-sonnet-5"
+CURATOR_MODEL = "claude-sonnet-5-6"
 
 # Serializes curator runs so an /ask curation and a /begin-new-topic curation
 # firing close together can't race on reading/writing the same docs.

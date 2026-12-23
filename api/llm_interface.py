@@ -8,7 +8,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Server-side web search tool (see the claude-api skill: web_search_20260209 is the
-# current variant with dynamic filtering, supported on Sonnet 5). Capped at 3 uses
+# current variant with dynamic filtering, supported on Sonnet 5.6). Capped at 3 uses
 # per turn to bound latency/cost - Nuvem should look things up occasionally, not
 # reflexively.
 WEB_SEARCH_TOOL = {
@@ -31,7 +31,7 @@ class AnthropicLLM(LLMInterface):
             raise ValueError("ANTHROPIC_API_KEY not found in environment variables")
 
         self.client = AsyncAnthropic(api_key=api_key)
-        self.model = "claude-sonnet-5"
+        self.model = "claude-sonnet-5-6"
 
     async def generate(self, system: str, user: str, history: list = None, max_tokens: int = 150, temperature: float = 0.7) -> Dict[str, object]:
         messages = history if history else []
@@ -41,6 +41,7 @@ class AnthropicLLM(LLMInterface):
             response = await self.client.messages.create(
                 model=self.model,
                 max_tokens=max_tokens,
+                output_config={"effort": "low"},
                 system=system,
                 messages=messages,
                 tools=[WEB_SEARCH_TOOL],
